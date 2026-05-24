@@ -1,0 +1,39 @@
+{
+  "summary": "Backend API testing for Snacky completed. 18/18 pytest tests passed against the public REACT_APP_BACKEND_URL. Validated auth (register/login/logout/me with Bearer & cookie), products seeding (>=8 with Arabic categories, no _id leakage), 5 pickup locations (FST/FP/Cité/FEG/ENS), order creation with total computation, empty-cart rejection, auth-required protection, sorting by created_at desc, and per-user order isolation. Admin seed verified (admin@snacky.ma / Admin@Snacky2026 login works).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "CORS", "issue": "CORS allow_origins='*' combined with allow_credentials=True. Browsers reject credentialed requests with wildcard origin; cookie-based auth from the browser may break. Should set explicit origin (e.g. REACT_APP_BACKEND_URL preview) in CORS_ORIGINS. Currently the frontend stores token in localStorage and uses Bearer fallback, so login works; but the httpOnly cookie path is effectively unusable cross-origin."},
+      {"endpoint": "seed_admin", "issue": "seed_admin is non-idempotent for password changes: if ADMIN_PASSWORD in .env changes, the existing admin row is NOT updated. Currently fine because password matches, but flagged as deviation from playbook."},
+      {"endpoint": "Cookie flags", "issue": "set_cookie uses secure=False and samesite='lax'. For cross-site (preview domain vs frontend) the cookie won't be sent; needs secure=True + samesite='none' if cookie auth is intended cross-origin."},
+      {"endpoint": "Brute force", "issue": "No lockout / rate-limit on /auth/login after repeated failures (playbook recommends lockout after 5 fails). Bearer/JWT works fine; just missing hardening."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_snacky_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional: set CORS_ORIGINS in backend/.env to the explicit preview frontend URL instead of '*' to make cookie-based auth work cross-origin.",
+    "Optional: make seed_admin update password hash if ADMIN_PASSWORD changed (idempotent admin seed).",
+    "Optional: harden /auth/login with brute-force lockout after 5 failed attempts.",
+    "Optional: when serving over HTTPS, set cookie secure=True and samesite='none' for cross-site auth."
+  ],
+  "critical_code_review_comments": [
+    "bcrypt hashing used correctly ($2b$ format); password_hash never returned in /auth/me or any response (verified).",
+    "All product/order responses correctly exclude MongoDB _id (verified via assertions).",
+    "JWT secret loaded from env at request time via get_jwt_secret(); no hardcoding.",
+    "Auth dependency supports both httpOnly cookie and Authorization: Bearer fallback - good for hybrid frontends.",
+    "Order total computed server-side from items (good - client cannot tamper with total).",
+    "Missing input validation: phone format not validated (only stripped). Acceptable for MVP.",
+    "server.py is ~370 lines, well within size limits."
+  ],
+  "updated_files": ["/app/backend/tests/test_snacky_api.py"],
+  "success_rate": {"backend": "100%", "frontend": "not tested"},
+  "test_credentials": "Admin: admin@snacky.ma / Admin@Snacky2026 (verified working). Test users created dynamically with TEST_/iso prefix and random uuid emails.",
+  "seed_data_creation": "Test orders and TEST_ users were created in MongoDB during the run (test_database). Not auto-cleaned; recommend periodic cleanup of TEST_/iso prefixed users.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "All Snacky backend endpoints are functional: /api/auth/{register,login,logout,me}, /api/products (8 seeded), /api/pickup-locations (5), /api/orders (POST/GET). Tests live at /app/backend/tests/test_snacky_api.py and can be re-run with: pytest /app/backend/tests/test_snacky_api.py -v. Frontend not yet tested."
+}

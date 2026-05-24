@@ -1,0 +1,51 @@
+{
+  "summary": "Frontend e2e testing of Snacky GPS-gate + category grid + sauce dialog + pickup time slot logic + order flow. All 16 acceptance criteria from the review request passed. Playwright was run with browser-context geolocation override (FST 33.0027,-7.6160 inside zone, and 34.0,-6.0 outside zone).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "LocationContext.haversineKm: implementation correct; matches backend formula. Good separation in context.",
+    "LocationGate covers all 4 states (idle/requesting, denied/error/unsupported, granted+out-of-zone, granted+in-zone). idle auto-fires requestLocation via useEffect - clean.",
+    "CartContext.lineKey(product_id, sauce) properly creates distinct lines for same product with different sauces - verified live (2 lines for p-tacos-mix with صوص الجبن vs صوص الخل).",
+    "CartPage.buildTimeSlots(now): correct - first slot = ceil(now+10min to next 5-min boundary), step 5min, up to 10h ahead. Verified live: now=11:14 produced first slot 11:25 (delta 11min, multiple of 5). The auto-clear effect when previously-selected slot drops out is good UX.",
+    "30s auto-refresh interval is correctly cleaned up on unmount.",
+    "ProductCard branches on product.requires_sauce: shows SauceDialog for tacos, direct add for others. Verified live: drinks (p-drink-cola) does NOT open dialog.",
+    "SauceDialog confirm button properly disabled until sauce is selected (disabled={!sauce}); useEffect resets sauce/qty on open. Good.",
+    "Floating cart correctly absent on /cart, /login, /register (verified on /cart).",
+    "Minor: LocationContext fetches /delivery-zone with no retry on error - silently swallowed (catch ()=>{}). If the endpoint is briefly down, isWithinZone stays null and gate would not unlock even with valid coords. Could add retry or fallback constants. Non-blocking.",
+    "Minor: HomePage shows location-badge only when distanceKm!==null - fine; but uses zone?.reference_name?.split('(')[0]?.trim() || 'FST' which works but is brittle if backend changes the name format. Cosmetic.",
+    "Minor: All 4 category cards use Unsplash photos; the 'mشروبات' (drinks) tile uses a Pepsi can image - on brand and contextually correct."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100%"},
+  "test_credentials": "admin@snacky.ma / Admin@Snacky2026 (verified working)",
+  "seed_data_creation": "None - relied on existing backend seed (9 products: 3 tacos, 2 sandwich, 2 pastichio, 2 drinks).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Playwright geolocation override pattern that works on this app: context.grant_permissions(['geolocation'], origin=BASE_URL) + context.set_geolocation({lat,lon}) BEFORE page.goto. Backend /api/delivery-zone returns FST coords (33.0027,-7.6160) max_km=2. Sauce option testids are 'sauce-{Arabic name}' e.g. 'sauce-صوص الجبن'; the dialog wrapper also has data-testid='sauce-dialog' so when querying sauce buttons use the more specific selector: '[data-testid=\"sauce-options\"] button[data-testid^=\"sauce-\"]'. To verify 'two-sauces-two-lines', start with empty cart (clear localStorage 'snacky_cart' or use a fresh user). Time slot select uses Radix [role='option']. Cart line testids are 'cart-item-{product_id}::{sauce}' (sauce empty string for non-taco).",
+  "evidence_summary": {
+    "gps_gate_in_zone": "PASS - categories-grid visible after login at FST coords",
+    "gps_gate_out_of_zone": "PASS - location-out-of-zone shown with exact text 'التوصيل متاح غير فمحيط الكلية حاليا'; /cart and /category/tacos both blocked",
+    "categories_grid_4_cards": "PASS - tacos, sandwich, pastichio, drinks all present with correct data-testids",
+    "tacos_3_products": "PASS - 3 product cards on /category/tacos",
+    "drinks_2_products_and_cola": "PASS - 2 cards; product-card-p-drink-cola exists",
+    "sauce_dialog_opens_on_taco_add": "PASS - sauce-dialog visible after clicking add-to-cart on p-tacos-mix",
+    "confirm_disabled_until_sauce_selected": "PASS - disabled=true before, disabled=false after sauce click",
+    "qty_adjust_in_dialog": "PASS - qty went 1->2 via sauce-qty-increase",
+    "same_taco_two_sauces_two_lines": "PASS - cart contains cart-item-p-tacos-mix::صوص الجبن AND cart-item-p-tacos-mix::صوص الخل",
+    "non_taco_direct_add_no_dialog": "PASS - clicking add on p-drink-cola did NOT open sauce-dialog",
+    "pickup_time_hint_text": "PASS - pickup-time-hint contains '(الوقت لي بغيتي فيها الطلب ديالك)'",
+    "first_slot_rules": "PASS - now=11:14 -> first slot 11:25 (>=10min after now, minute%5==0)",
+    "slot_step_5min": "PASS - 11:25, 11:30, 11:35, 11:40, 11:45 (step=5)",
+    "order_submission_to_confirmation": "PASS - redirected to /confirmation/{uuid} with order data",
+    "confirmation_shows_sauce_in_parens": "PASS - 'طاكوس ميكس (صوص الجبن) × 2' visible on /confirmation/:id",
+    "orders_page_shows_sauce": "PASS - /orders lists order with sauce annotation",
+    "floating_cart_hidden_on_cart": "PASS - floating-cart not present on /cart"
+  },
+  "rca of the issue": "N/A - no issues found. All review-request acceptance criteria pass on the public preview URL."
+}

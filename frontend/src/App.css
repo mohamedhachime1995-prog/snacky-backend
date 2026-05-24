@@ -1,0 +1,5 @@
+/* Snacky base styles - additional rules go in index.css */
+.App {
+    min-height: 100vh;
+    background-color: #FFFFFF;
+}

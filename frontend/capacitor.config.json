@@ -1,0 +1,5 @@
+{
+  "appId": "com.snacky.app",
+  "appName": "Snacky App",
+  "webDir": "frontend/dist"
+}

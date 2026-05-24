@@ -1,0 +1,37 @@
+{
+  "summary": "Frontend E2E testing of /admin dashboard. All major flows work (admin login auto-redirect, tabs, product CRUD with sauces, order status update + toast, status filter, non-admin forbidden screen). Found 2 issues: (1) stat-completed card is MISSING from AdminStats.jsx CARDS list (spec requires 7 cards, code defines 6); (2) admin-link in Navbar is not reachable when admin navigates to '/' because Navbar lives inside LocationGate which intercepts the page with a GPS permission screen.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AdminStats.jsx", "issue": "stat-completed card is missing. The CARDS array contains only 6 entries: total_orders, pending, ready, revenue, total_products, total_users. Spec requires a 7th 'completed' card and backend already returns stats.completed. Add { key: 'completed', label: 'مكتمل', icon: CheckCircle2 (or similar) } to CARDS.", "selector": "[data-testid='stat-completed']", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Admin -> Navbar admin-link visibility", "issue": "After admin clicks 'المتجر' (admin-back-home) and lands on /, the Navbar is rendered inside <LocationGate> so the page shows the geolocation permission gate ('محتاجين الموقع ديالك') instead of the Navbar. Therefore [data-testid='admin-link'] is NOT visible to the admin without first granting GPS. Spec says admin should NOT need GPS. Fix: either render Navbar OUTSIDE LocationGate, or bypass LocationGate for users with role==='admin'.", "affected_selectors": ["[data-testid='admin-link']", "[data-testid='navbar']"]}
+    ],
+    "design_issues": [
+      {"screen": "ProductDialog & AlertDialog", "issues": ["Radix Dialog console warning: 'Missing Description or aria-describedby={undefined} for DialogContent'. Add <DialogDescription> or aria-describedby for a11y compliance."]}
+    ]
+  },
+  "test_report_links": ["/app/test_reports/iteration_6.json"],
+  "action_items": [
+    "HIGH: Add 'completed' card to /app/frontend/src/components/admin/AdminStats.jsx CARDS array so [data-testid='stat-completed'] renders (backend already exposes stats.completed).",
+    "HIGH: Make Navbar accessible to admins without GPS — either move <Navbar/> outside <LocationGate> in App.js, or have LocationGate bypass the gate when user.role==='admin'. Currently admin-link in Navbar is unreachable for admins who haven't granted geolocation.",
+    "MINOR: Add DialogDescription / aria-describedby to ProductDialog and AlertDialog to remove Radix a11y console warnings."
+  ],
+  "critical_code_review_comments": [
+    "AdminStats CARDS list mismatched with spec/backend payload (missing 'completed').",
+    "Navbar is wrapped inside LocationGate while /admin is outside it; this creates an asymmetric UX for admin users (can use /admin but cannot use the global Navbar without GPS).",
+    "ProductDialog: numeric price input is not constrained on backend roundtrip (frontend parseFloat ok). Switch a11y label OK via Label text.",
+    "Order status Select disabled state correctly tied to updatingId.",
+    "AdminPage polls /admin/stats every 30s and OrderManager polls /admin/orders every 20s — fine for now but consider SSE/websocket later.",
+    "Dialog a11y: missing DialogDescription (Radix warning fired repeatedly in console)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (per request)", "frontend": "~88% (15/17 spec items pass; stat-completed missing, admin-link in Navbar unreachable due to LocationGate)"},
+  "test_credentials": "Admin: admin@snacky.ma / Admin@Snacky2026 (from /app/memory/test_credentials.md). Non-admin: created fresh testu<ts>@snacky.ma / Test@1234 during test run.",
+  "seed_data_creation": "Created TEST_Tacos_<timestamp> product, edited price to 55, then deleted it. Also patched status of one existing order to 'ready' to verify toast and persistence. Plus registered a fresh non-admin user to verify /admin forbidden state.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin login redirect, tabs, product CRUD (with requires_sauce toggle + 2 sauces via product-form-new-sauce + add-sauce-btn), order status select + filter + toast, and non-admin forbidden screen all WORK. Two issues remain: 1) AdminStats.jsx must add a 7th card for key='completed'. 2) App.js renders Navbar inside LocationGate so admin browsing '/' is blocked by GPS gate and admin-link is not reachable — either move Navbar out of LocationGate or have LocationGate bypass for role==='admin'. Cleanup happened in-test (product deleted).",
+  "rca of the issue": "Issue 1 RCA: AdminStats.jsx defines CARDS as a literal array of 6 entries with keys [total_orders, pending, ready, revenue, total_products, total_users]; the entry for 'completed' was simply never added even though backend GET /api/admin/stats returns stats.completed. Fix: add { key: 'completed', label: 'مكتمل', icon: CheckCircle2, color: 'from-gray-400 to-gray-600' } to CARDS. Issue 2 RCA: In /app/frontend/src/App.js, <Navbar /> is rendered inside <ProtectedRoute><LocationGate>...</LocationGate></ProtectedRoute>, so if LocationGate has not granted geolocation, its fallback UI replaces the children including Navbar. Admin route bypasses ProtectedRoute/LocationGate (good), but global Navbar with admin-link is still gated. Fix options: (a) render <Navbar /> as a sibling above <LocationGate> inside ProtectedRoute, or (b) make LocationGate return children directly when useAuth().user.role === 'admin'."
+}

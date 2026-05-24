@@ -1,0 +1,41 @@
+{
+  "summary": "Backend-only testing of new admin endpoints (products CRUD, orders list, status update, stats, auth/role guards). Added 23 new tests in test_snacky_admin.py - all 23 PASS. Full suite: 45/50 pass; the 5 failures are pre-existing in test_snacky_api.py (stale delivery-zone coords vs live env reference at Beni Mellal 32.374/-6.3199), unrelated to admin endpoints under review.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/admin/products PUT", "issue": "Empty update body returns 400 'لا توجد تغييرات' (not in task spec but reasonable). Documented for awareness."},
+      {"endpoint": "test_snacky_api.py pre-existing", "issue": "5 stale tests use hardcoded coords (33.0027,-7.616) but live env reference is (32.374,-6.3199). Unrelated to admin work; data drift from earlier iteration."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_snacky_admin.py",
+    "/app/test_reports/pytest/admin_results.xml",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Update pre-existing stale delivery-zone tests in test_snacky_api.py (TestDeliveryZone, test_order_allowed_inside_zone, TestOrderSaucePersistence 3 tests) to use coords near env FST_LAT=32.374, FST_LON=-6.3199 - NOT a regression from admin work."
+  ],
+  "critical_code_review_comments": [
+    "server.py is ~610 lines - still acceptable but approaching the recommended split threshold; consider extracting admin endpoints, models, and seeding into separate modules.",
+    "require_admin uses dict access on role with 'user' as default elsewhere - admin checked via current_user.get('role') == 'admin'; consistent. OK.",
+    "ProductCreate uses category as free string - no enum validation, so non-Arabic/typo categories pass through silently. Consider adding enum or whitelist.",
+    "ProductUpdate empty body returns 400 - intentional; OK.",
+    "/api/admin/orders enriches via $in lookup - correct and efficient. No _id leak.",
+    "OrderStatusUpdate validates status manually against VALID_STATUSES - consider Literal[...] for automatic 422 from pydantic.",
+    "admin_stats total_users excludes admin role (count_documents role $ne admin) - correct.",
+    "No rate limiting / brute force protection on /api/auth/login - playbook recommends lockout after 5 fails. Not implemented (pre-existing).",
+    "Cookies use secure=False - acceptable for dev preview; should be True in production.",
+    "No audit trail for admin product create/update/delete - consider logging admin_id + action."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_snacky_admin.py (new file, 23 tests)"
+  ],
+  "success_rate": {"backend": "100% on admin endpoints (23/23); 90% on full suite (45/50, 5 pre-existing failures)", "frontend": "not tested"},
+  "test_credentials": "Admin: admin@snacky.ma / Admin@Snacky2026 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Test creates TEST_ prefixed products via /api/admin/products and a unique TEST_AdminGuard user. Products auto-cleaned via fixture teardown using DELETE /api/admin/products/{id}.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All admin endpoints (POST/PUT/DELETE /api/admin/products, GET /api/admin/orders, PATCH /api/admin/orders/{id}/status, GET /api/admin/stats) verified working with proper 401/403 guards, Arabic error messages, partial updates, persistence and user-order isolation. 5 pre-existing delivery-zone test failures in test_snacky_api.py are due to stale coords - env reference is Beni Mellal not Casablanca; recommend updating those coords if main agent wants 50/50 green.",
+  "rca of the issue": "Pre-existing failures RCA: test_snacky_api.py hardcodes INSIDE_LAT=33.0030,-7.6160 (Casablanca) and asserts reference_name contains 'FST'. Live env now uses REFERENCE_NAME='جامعة السلطان مولاي سليمان - بني ملال مغيلة' and FST_LAT=32.374, FST_LON=-6.3199 (Beni Mellal, max 3km). Orders sent from Casablanca coords are >100km from reference -> haversine check rejects with 403. Fix: update test constants to e.g. INSIDE_LAT=32.3741, INSIDE_LON=-6.3199 and relax reference_name assertion. NOT in scope of admin endpoint review."
+}

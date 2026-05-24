@@ -1,0 +1,156 @@
+{
+  "project_name": "Snacky",
+  "theme": "Light",
+  "archetype": "Vibrant Play",
+  "direction": "rtl",
+  "language": "ar",
+  "colors": {
+    "background": "#FFFDF8",
+    "foreground": "#1A1A1A",
+    "primary": "#F97316",
+    "primary_foreground": "#FFFFFF",
+    "secondary": "#EF4444",
+    "secondary_foreground": "#FFFFFF",
+    "accent": "#FACC15",
+    "accent_foreground": "#1A1A1A",
+    "muted": "#F3F4F6",
+    "muted_foreground": "#6B7280",
+    "border": "#E5E7EB",
+    "card": "#FFFFFF",
+    "card_foreground": "#1A1A1A",
+    "success": "#22C55E",
+    "danger": "#EF4444"
+  },
+  "typography": {
+    "font_family": {
+      "heading": "'Cairo', sans-serif",
+      "body": "'Cairo', sans-serif"
+    },
+    "scales": {
+      "h1": "text-4xl sm:text-5xl font-black tracking-tight",
+      "h2": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-bold",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm font-medium"
+    }
+  },
+  "layout": {
+    "spacing": {
+      "section": "py-16 md:py-24",
+      "container": "container mx-auto px-4 md:px-8",
+      "gap": "gap-6 md:gap-8"
+    },
+    "grid": {
+      "product_catalog": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6",
+      "cart_items": "flex flex-col gap-4"
+    },
+    "radius": {
+      "card": "rounded-2xl",
+      "button": "rounded-full",
+      "image": "rounded-xl",
+      "input": "rounded-xl"
+    }
+  },
+  "components": {
+    "buttons": "High contrast, bold font, rounded-full. Primary uses #F97316, Secondary uses #EF4444. Hover states should slightly dim or raise the button (-translate-y-1).",
+    "product_card": "Flat background with 1px subtle border or very soft shadow (shadow-sm). Image taking top half (h-48 object-cover w-full). Content below with Title, Price, Quantity selector (-, +), and 'Add to Cart' (إضافة للسلة) button.",
+    "floating_cart": "Fixed position (bottom-8 right-8) - note user requested right side even in RTL. High elevation shadow-2xl, prominent Primary color (#F97316), absolute badge top-right for item count.",
+    "forms": "Use Shadcn inputs. Rounded-xl, clear focus rings (ring-primary). Text aligned right for RTL.",
+    "modals_sheets": "Use Shadcn Sheet or Dialog for the Cart view, sliding in from the left or right depending on RTL preference."
+  },
+  "interactive_elements_and_motion": {
+    "hover": "Slight lift (-translate-y-1) and shadow-lg for interactive cards.",
+    "tap": "scale-95 on buttons.",
+    "cart_badge": "Bounce or pulse animation on item add.",
+    "transitions": "transition-all duration-300 ease-in-out"
+  },
+  "testing_attributes": {
+    "required": true,
+    "pattern": "data-testid='{element-role}'",
+    "examples": [
+      "data-testid='add-to-cart-button'",
+      "data-testid='floating-cart-btn'",
+      "data-testid='product-card-1'",
+      "data-testid='cart-item-remove'",
+      "data-testid='confirm-order-btn'",
+      "data-testid='login-submit-btn'"
+    ]
+  },
+  "icons": {
+    "library": "lucide-react",
+    "instructions": "Use lucide-react. Standard stroke-width (2)."
+  },
+  "media": {
+    "hero_background": {
+      "url": "https://images.unsplash.com/photo-1611915365928-565c527a0590?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwxfHxmYXN0JTIwZm9vZCUyMHNwcmVhZCUyMG9yYW5nZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzc5MDUxNjU2fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Fast food spread background with orange tones"
+    },
+    "products": [
+      {
+        "id": "1",
+        "category": "Tacos",
+        "url": "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwyfHxtZXhpY2FuJTIwdGFjb3MlMjBmb29kJTIwcGhvdG9ncmFwaHl8ZW58MHx8fHwxNzc5MDUxNjU2fDA&ixlib=rb-4.1.0&q=85",
+        "name": "طاكوس ميكس",
+        "price": 45,
+        "description": "طاكوس ميكس بالدجاج واللحم المفروم مع صلصة الجبن"
+      },
+      {
+        "id": "2",
+        "category": "Tacos",
+        "url": "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxtZXhpY2FuJTIwdGFjb3MlMjBmb29kJTIwcGhvdG9ncmFwaHl8ZW58MHx8fHwxNzc5MDUxNjU2fDA&ixlib=rb-4.1.0&q=85",
+        "name": "طاكوس دجاج",
+        "price": 35,
+        "description": "طاكوس دجاج طري مع البطاطس المقلية"
+      },
+      {
+        "id": "3",
+        "category": "Sandwich",
+        "url": "https://images.unsplash.com/photo-1553909489-cd47e0907980?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwxfHxkZWxpY2lvdXMlMjBjbHViJTIwc2FuZHdpY2glMjBmb29kJTIwcGhvdG9ncmFwaHl8ZW58MHx8fHwxNzc5MDUxNjU2fDA&ixlib=rb-4.1.0&q=85",
+        "name": "ساندويتش كلوب",
+        "price": 30,
+        "description": "ساندويتش كلوب بالدجاج المدخن والخس والمايونيز"
+      },
+      {
+        "id": "4",
+        "category": "Pastichio",
+        "url": "https://images.unsplash.com/photo-1770351203577-501cf0b074f9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzF8MHwxfHNlYXJjaHwzfHxjaGVlc3klMjBiYWtlZCUyMHBhc3RhJTIwZGlzaCUyMGZvb2QlMjBwaG90b2dyYXBoeXxlbnwwfHx8fDE3NzkwNTE2NTZ8MA&ixlib=rb-4.1.0&q=85",
+        "name": "باستيشيو دجاج",
+        "price": 40,
+        "description": "باستيشيو الدجاج اللذيذ مع الجبن الذائب والبطاطس المقلية"
+      },
+      {
+        "id": "5",
+        "category": "Pastichio",
+        "url": "https://images.unsplash.com/photo-1603662953679-1a32f2155b34?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzF8MHwxfHNlYXJjaHwyfHxjaGVlc3klMjBiYWtlZCUyMHBhc3RhJTIwZGlzaCUyMGZvb2QlMjBwaG90b2dyYXBoeXxlbnwwfHx8fDE3NzkwNTE2NTZ8MA&ixlib=rb-4.1.0&q=85",
+        "name": "باستيشيو ميكس",
+        "price": 50,
+        "description": "باستيشيو ميكس لحم ودجاج بالجبن"
+      },
+      {
+        "id": "6",
+        "category": "Drinks",
+        "url": "https://images.unsplash.com/photo-1629186235045-80d4147d90dc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwxfHxyZWZyZXNoaW5nJTIwY29sZCUyMHNvZGElMjBkcmluayUyMHNwbGFzaHxlbnwwfHx8fDE3NzkwNTE2NTZ8MA&ixlib=rb-4.1.0&q=85",
+        "name": "مشروب غازي",
+        "price": 10,
+        "description": "مشروب غازي بارد ومنعش"
+      }
+    ]
+  },
+  "pages": {
+    "home": "Hero section with vibrant background, title 'Snacky'. Product catalog grid below. Each item has an image, title, price, quantity increment/decrement, and 'إضافة للسلة' button. Floating cart button always visible at bottom right.",
+    "cart_page_or_modal": "Shows selected items with their image, title, selected quantity (editable via -,+), price, and a delete (حذف) button. Inputs to select 'Pickup point (نقطة استلام الطلبية)' and 'Delivery Time (وقت التوصل بالطلبية)'. Order summary at the bottom with 'تأكيد الطلب' button.",
+    "checkout_confirmation": "Final review page with order total and success message upon confirmation. (No electronic payment gateway needed, just confirmation).",
+    "auth": "Login/Signup page with Email, Phone Number, and Password. Bright colored clean form."
+  },
+  "instructions_to_main_agent": [
+    "IMPORTANT: Setup RTL accurately. Add dir='rtl' to the html tag or the main wrapper. Use Tailwind's RTL support (e.g. padding, margin start/end).",
+    "IMPORTANT: Implement User Authentication utilizing Email, Phone Number, and Password. Use standard React state for demo or mock API.",
+    "IMPORTANT: Use MongoDB (via Next.js API routes, Express, or mock backend) as requested, do NOT use Firebase.",
+    "IMPORTANT: Load the 'Cairo' font from Google Fonts in the index.html or global CSS and set it as the primary font family for everything.",
+    "IMPORTANT: The fixed floating cart MUST be placed at the bottom-right corner as explicitly requested ('الزاوية السفلية على اليمين').",
+    "IMPORTANT: Make sure every interactable UI element has a unique 'data-testid' for testing purposes.",
+    "Ensure 'Add to Cart' process handles the quantity state clearly.",
+    "Populate the demo products from the guidelines directly to MongoDB/Mock DB to seed the catalog.",
+    "Focus on mobile-first responsiveness as this is a fast-food app."
+  ]
+}
